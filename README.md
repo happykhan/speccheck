@@ -1,3 +1,5 @@
+> **Development has moved to [GitLab](https://gitlab.com/cgps/tools/speccheck).** Please use GitLab for current code, issues, merge requests and contributions. [Documentation](https://speccheck-da0a86.gitlab.io/). This GitHub copy is retained for existing links and historical references.
+
 # speccheck
 
 [![CI](https://github.com/happykhan/speccheck/actions/workflows/tests.yml/badge.svg)](https://github.com/happykhan/speccheck/actions/workflows/tests.yml)
