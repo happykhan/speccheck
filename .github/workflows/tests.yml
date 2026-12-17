@@ -56,7 +56,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e '.[dev]'
+          # The audit tooling needs Python 3.11+, but the test matrix includes 3.10.
+          python -m pip install -e . pytest pytest-cov
       - name: Run pytest
         run: pytest
       - name: Upload coverage
@@ -139,8 +140,9 @@ jobs:
       - name: Install tooling
         run: |
           python -m pip install --upgrade pip setuptools
-          pip install -e . bandit safety
+          python -m pip install -e . bandit 'pip-audit>=2.10.1' 'filelock>=4.3'
+          python -m pip check
       - name: Bandit
         run: bandit -r speccheck
-      - name: Safety
-        run: safety check
+      - name: Audit installed dependencies
+        run: python -m pip_audit

@@ -80,6 +80,42 @@ def test_report_context_agrees_across_counts_and_review_table():
     assert "1 warning" in context["sample_count"]
 
 
+def test_partial_overall_qc_includes_failed_and_unevaluated_samples():
+    data = {
+        "A": {"sample_id": "A", "overall_qc": "PASS", "speccheck_qc": "PASS"},
+        "B": {"sample_id": "B", "speccheck_qc": "FAIL"},
+        "C": {"sample_id": "C"},
+    }
+    context, frame, _ = build_report_context(data, "species")
+    expected = {"A": "PASS", "B": "FAIL", "C": "NOT_EVALUATED"}
+    assert frame.set_index("sample_id").overall_qc.to_dict() == expected
+    assert context["review_status_counts"] == {
+        "ALL": 3,
+        "NEEDS_REVIEW": 2,
+        "PASS": 1,
+        "FAIL": 1,
+        "WARN": 0,
+        "NOT_EVALUATED": 1,
+    }
+    details = json.loads(context["sample_details_json"])
+    for sample, status in expected.items():
+        assert (
+            f'data-qc-status="{status}" data-sample-id="{sample}"' in context["sample_review_table"]
+        )
+        assert {"label": "Overall QC", "value": status} in details[sample]["overview"]
+
+
+def test_only_missing_overall_statuses_use_fallback_evidence():
+    data = {
+        "a": {"overall_qc": "WARN", "speccheck_qc": "PASS"},
+        "b": {"overall_qc": None, "Quast.qc_status": "FAIL"},
+        "c": {"overall_qc": "  ", "speccheck_qc": "PASS", "qualibact_qc": "WARN"},
+        "d": {"overall_qc": "NOT_EVALUATED", "speccheck_qc": "PASS"},
+    }
+    _, frame, _ = build_report_context(data, "species")
+    assert frame.overall_qc.tolist() == ["WARN", "FAIL", "WARN", "NOT_EVALUATED"]
+
+
 def test_empty_direct_report_is_valid(tmp_path):
     path = tmp_path / "empty.html"
     plot_charts({}, "species", output_html_path=path)

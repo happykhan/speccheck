@@ -47,7 +47,8 @@ dev = [
     "pylint>=2.15.0",
     "ruff>=0.1.0",
     "bandit>=1.7.0",
-    "safety>=2.3.0",
+    "pip-audit>=2.10.1; python_version >= '3.11'",
+    "filelock>=4.3; python_version >= '3.11'",
     "pre-commit>=3.0.0",
 ]
 

@@ -209,7 +209,8 @@ pytest --cov=speccheck
 
 # Security
 bandit -r speccheck/
-safety check
+# Run the dependency audit on Python 3.11 or newer.
+python -m pip_audit
 ```
 
 ### Pre-commit Hooks
