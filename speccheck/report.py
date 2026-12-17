@@ -150,14 +150,19 @@ def build_report_context(
     if overall_status is not None:
         report_df["all_checks_passed"] = overall_status
     if "overall_qc" not in report_df:
+        report_df["overall_qc"] = ""
+    else:
+        report_df["overall_qc"] = report_df["overall_qc"].map(status_label)
+    missing = report_df["overall_qc"].eq("")
+    if missing.any():
         status_columns = [
             column
             for column in report_df
             if column in {"speccheck_qc", "speccheck_overall_status", "qualibact_qc"}
             or column.endswith((".qc_status", "all_checks_passed", ".status", ".check"))
         ]
-        report_df["overall_qc"] = (
-            report_df[status_columns].apply(
+        report_df.loc[missing, "overall_qc"] = (
+            report_df.loc[missing, status_columns].apply(
                 lambda row: combine_qc_statuses(*row) or "NOT_EVALUATED", axis=1
             )
             if status_columns
